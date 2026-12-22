@@ -82,7 +82,7 @@ def _newest_season() -> str:
         return "2025-26"
 
 
-def main() -> None:
+def _whoscored_main() -> None:
     ap = argparse.ArgumentParser(description="Batch deep-scrape a Ligat HaAl season.")
     ap.add_argument("--season", default=_newest_season())
     ap.add_argument("--limit", type=int, help="Scrape at most N matches this run.")
@@ -213,6 +213,19 @@ def main() -> None:
                 print("No PNGs to push; run the dashboard build + git push manually.")
         except Exception as exc:
             print(f"Push failed (do it manually): {exc}")
+
+
+
+
+def main():
+    """Israel has no WhoScored event data: this league is never scraped from WhoScored. New matches come
+    from ligat/import_sofascore.py (rounds saved by hand from Sofascore). Kept as a no-op so the updater's
+    call is harmless."""
+    print("ligat: no WhoScored scrape for Ligat HaAl (Sofascore rounds are imported by import_sofascore.py)")
+    rep = os.environ.get("RSOCCER_REPORT")
+    if rep:
+        with open(rep, "w", encoding="utf-8") as fh:
+            json.dump({"asked": 0, "ok": 0, "failed": 0, "blocked": False}, fh)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ from __future__ import annotations
 import sys
 import time
 import argparse
+import os
 import subprocess
 from pathlib import Path
 
@@ -153,17 +154,17 @@ def main() -> None:
     # Best-effort: a miss keeps the previous file and never fails the weekly run.
     _run([PY, "ligat/fetch_team_stats.py", "--season", season])
     _run([PY, "ligat/fetch_match_extras.py", "--season", season])  # Match Centre "More match stats"
-    # Idempotent: converts FotMob-only shots saved by the pre-2026-10-13 scraper (flipped
-    # away side, metres not 0-100) before backfill's rebuild reads them.
-    _run([PY, "ligat/repair_fotmob_shots.py", "--season", season, "--rebuild"])
-    # --redo-partial: every run also retries matches still saved from FotMob alone, so a
-    # one-off WhoScored miss gets its pass/dribble maps, lineups and big-chance tags back
-    # on the next run instead of staying thin for the rest of the season.
-    rc2 = _run([PY, "ligat/backfill.py", "--season", season, "--redo-partial"])
+    # Israel has no WhoScored event data: no WhoScored request is ever made for this league. Matches come
+    # from Sofascore rounds the user saves in the browser (ligat/sofascore_saver.js -> Downloads), imported
+    # here; import_sofascore adds FotMob's line-up to each new match. Then the dashboard is rebuilt.
+    dl = os.environ.get("LIGAT_SOFASCORE_DIR") or os.path.join(os.path.expanduser("~"), "Downloads")
+    rc2 = _run([PY, "ligat/import_sofascore.py", "--season", season, "--dir", dl])
+    rc3 = _run([PY, "ligat_dashboard/build_site.py"])
+    rc2 = rc2 or rc3
 
     took = time.time() - started
     ok = rc1 == 0 and rc2 == 0
-    summary = f"Weekly update ({season}): schedule rc={rc1}, backfill rc={rc2}, took {int(took)}s"
+    summary = f"Weekly update ({season}): schedule rc={rc1}, import+build rc={rc2}, took {int(took)}s"
     print(f"\n{summary}")
     push_note = ""
     if args.no_push:
