@@ -27,7 +27,7 @@ match_id,date,team,opponent,player_id,player,position,started,minutes,goals,assi
 1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,1384812,Ahmad Salman,FW,1,1089,0,1,0,0,0,7.1,0.29,0.29,1,0.21,0.17,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,1092984,Daniel Paraschiv,FW,1,65,0,0,0,0,0,6.2,0.0,0.0,0,0.0,0.02,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,796042,Antonio Sefer,Sub,0,1024,0,0,0,0,0,7.0,0.0,0.0,0,0.0,0.18,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,1048243,Itamar Shviro,Sub,0,1024,0,1,0,0,0,6.6,0.0,0.0,0,0.0,0.05,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,1048243,Itamar Shviro,Sub,0,1024,0,1,0,0,0,6.6,0.0,0.0,0,0.0,0.06,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,1462008,Loai Halaf,Sub,0,1002,0,0,0,0,0,,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015346,2026-12-19,Maccabi Netanya,Beitar Jerusalem,988242,Samuel Silva,GK,1,1089,0,0,0,0,0,6.5,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015346,2026-12-19,Maccabi Netanya,Beitar Jerusalem,1137573,Alon Azugi,DC,1,4,0,0,0,0,0,,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -107,7 +107,7 @@ match_id,date,team,opponent,player_id,player,position,started,minutes,goals,assi
 1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,1002056,Itay Rotman,Sub,0,1043,0,0,0,0,0,7.4,0.0,0.0,0,0.0,0.01,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,837216,Eliel Peretz,Sub,0,1043,0,0,0,0,0,6.8,0.0,0.0,0,0.0,0.22,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,846366,Adrian Ugarriza,Sub,0,1043,0,0,0,0,0,6.4,0.52,0.52,1,0.43,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,921821,Hamode Kanaan,Sub,0,1026,0,0,0,0,0,7.0,0.07,0.07,0,0.0,0.12,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,921821,Hamode Kanaan,Sub,0,1026,0,0,0,0,0,7.0,0.07,0.07,0,0.0,0.05,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,1096219,Yoni Stoyanov,Sub,0,1009,0,0,0,0,0,6.5,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015348,2026-12-20,Hapoel Ramat Gan,Hapoel Beer Sheva,2055038,Amit Raif,GK,1,1089,0,0,0,0,0,6.9,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 1000015348,2026-12-20,Hapoel Ramat Gan,Hapoel Beer Sheva,1426363,Noam Schwartz,DC,1,89,0,0,1,0,0,5.7,0.0,0.0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,0,0,0,0

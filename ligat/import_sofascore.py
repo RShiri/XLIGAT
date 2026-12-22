@@ -234,7 +234,7 @@ def convert(m, shot_flip_y=None):
             for s in shots:
                 sx, sy = shot_xy(s, flip)
                 side = "home" if s.get("isHome") else "away"
-                ds = [math.hypot((e.get("endX") or 0) - sx, (e.get("endY") or 0) - sy) for e in keypasses
+                ds = [math.hypot(e.get("endX", e["x"]) - sx, e.get("endY", e["y"]) - sy) for e in keypasses
                       if e["teamId"] == tid[side]]
                 if ds:
                     tot += min(min(ds), 30)
@@ -276,7 +276,7 @@ def convert(m, shot_flip_y=None):
         # the pass that made it: a team-mate's key pass that ended where the shot was taken. Passes have no
         # times (_untimed), so the xG models link only through relatedEventId, never "the pass just before".
         if not pen and not own:
-            near = sorted((math.hypot((k.get("endX") or 0) - sx, (k.get("endY") or 0) - sy), k["eventId"], k)
+            near = sorted((math.hypot(k.get("endX", k["x"]) - sx, k.get("endY", k["y"]) - sy), k["eventId"], k)
                           for k in keypasses if k["teamId"] == tid[side_p] and k.get("playerId") != pid
                           and not k.get("_used"))
             if near and near[0][0] <= 12:
@@ -284,6 +284,9 @@ def convert(m, shot_flip_y=None):
                 kp["_used"] = True
                 e["relatedEventId"], e["relatedPlayerId"] = kp["eventId"], kp.get("playerId")
                 e["qualifiers"].append(q("Assisted"))
+                if "endX" not in kp:            # a touch-on with no end in Sofascore: it went to this shot
+                    kp["endX"], kp["endY"] = sx, sy
+                    kp["qualifiers"] += [q("PassEndX", sx), q("PassEndY", sy)]
         # the keeper's save
         gk = (s.get("goalkeeper") or {}).get("id")
         if st == "save" and gk in team_of:
@@ -303,6 +306,10 @@ def convert(m, shot_flip_y=None):
     events.sort(key=lambda e: (e["minute"], e["second"], e["eventId"]))
     for e in events:
         e.pop("_used", None)
+        if e["type"]["displayName"] == "Pass" and "endX" not in e:
+            # still no end (no shot matched): a touch that stayed where it was played
+            e["endX"], e["endY"] = e["x"], e["y"]
+            e["qualifiers"] += [q("PassEndX", e["x"]), q("PassEndY", e["y"])]
     hs, as_ = (ev.get("homeScore") or {}).get("current"), (ev.get("awayScore") or {}).get("current")
     hh, ah = (ev.get("homeScore") or {}).get("period1"), (ev.get("awayScore") or {}).get("period1")
     mcd = {"home": {"teamId": tid["home"], "name": ev["homeTeam"]["name"], "players": players["home"],

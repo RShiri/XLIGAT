@@ -9,7 +9,7 @@ match_id,date,team,opponent,side,goals,conceded,possession,shots,sot,passes,pass
 1000015351,2026-12-19,Hapoel Ironi Kiryat Shmona,Ironi Tiberias,away,2,0,50,18,6,456,78,5,3,5,0,54,2.9
 1000015346,2026-12-19,Maccabi Netanya,Beitar Jerusalem,home,3,1,42,16,6,386,77,6,3,3,0,57,2.8
 1000015346,2026-12-19,Beitar Jerusalem,Maccabi Netanya,away,1,3,58,14,4,531,82,1,1,3,0,43,0.92
-1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,home,1,3,72,15,5,642,84,2,1,1,0,47,1.49
+1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,home,1,3,72,15,5,642,84,2,1,1,0,47,1.5
 1000015348,2026-12-20,Hapoel Ramat Gan,Hapoel Beer Sheva,away,3,1,28,9,4,253,66,3,2,4,0,53,1.25
 1000015349,2026-12-21,Maccabi Haifa,Maccabi Tel Aviv,home,0,1,54,15,3,546,84,1,1,2,0,65,0.85
 1000015349,2026-12-21,Maccabi Tel Aviv,Maccabi Haifa,away,1,0,46,12,3,456,81,1,0,3,0,35,0.81
