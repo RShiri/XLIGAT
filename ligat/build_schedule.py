@@ -36,6 +36,7 @@ from __future__ import annotations
 import os
 import sys
 import json
+import re
 import time
 import argparse
 import urllib.request
@@ -218,15 +219,33 @@ def _side(obj: dict) -> "tuple[str, object, object]":
     return str(name), obj.get("id"), obj.get("score")
 
 
+# Ligat HaAl splits after the regular season: FotMob names those rounds "Championship Round - Round 3" /
+# "Relegation Round - Round 3". They become matchday REGULAR_ROUNDS + n, and the record gets "phase": top | bottom.
+REGULAR_ROUNDS = 26
+_PHASE_RE = re.compile(r"(championship|relegation)\s*round\D*(\d+)", re.I)
+
+
+def split_round(rnd) -> "tuple[int | None, str | None]":
+    """(matchday, phase) of a FotMob round value: 7 -> (7, None); 'Championship Round - Round 3' -> (29, 'top')."""
+    s = str(rnd if rnd is not None else "").strip()
+    if s.isdigit():
+        return int(s), None
+    m = _PHASE_RE.search(s)
+    if m:
+        return REGULAR_ROUNDS + int(m.group(2)), ("top" if m.group(1).lower().startswith("champ") else "bottom")
+    return None, None
+
+
 def _round_of(m: dict) -> "int | None":
     """The round (matchday) number of a FotMob match dict, wherever the field sits."""
     rnd = next((m.get(k) for k in ("round", "roundName", "matchday", "roundNumber",
                                    "week", "stage", "matchRound") if m.get(k) is not None),
                (m.get("tournament") or {}).get("round"))
-    try:
-        return int(str(rnd).strip()) if str(rnd).strip().isdigit() else None
-    except (TypeError, ValueError):
-        return None
+    return split_round(rnd)[0]
+
+
+def _phase_of(m: dict) -> "str | None":
+    return split_round(m.get("roundName") or m.get("round"))[1]
 
 
 def _is_cancelled(st: dict) -> bool:
@@ -282,6 +301,8 @@ def _match_from_json(m: dict) -> "dict | None":
     kickoff = _iso_from_any(st.get("utcTime") or m.get("utcTime") or m.get("time") or "")
     rec = _record(mid, matchday, kickoff, home_name, away_name,
                   home_id, away_id, status, home_score, away_score)
+    if _phase_of(m):
+        rec["phase"] = _phase_of(m)
     return rec if rec["home"] and rec["away"] else None
 
 
@@ -490,10 +511,7 @@ def _from_json(body: str) -> "list[dict] | None":
                 continue
             st = m.get("status") or {}
             rnd = m.get("round", m.get("roundName"))
-            try:
-                matchday = int(rnd) if str(rnd).strip().isdigit() else None
-            except (TypeError, ValueError):
-                matchday = None
+            matchday = split_round(rnd)[0]
             hs = as_ = None
             score = str(st.get("scoreStr") or "")
             if "-" in score:
