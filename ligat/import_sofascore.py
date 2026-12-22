@@ -34,6 +34,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from ligat.scrape_whoscored import load_schedule, save_match, MATCH_DIR  # noqa: E402
+from ligat import fotmob_enrich  # noqa: E402
+import time
 
 T = {"Pass": 1, "TakeOn": 3, "Tackle": 7, "Interception": 8, "Save": 10, "Clearance": 12, "MissedShots": 13,
      "ShotOnPost": 14, "SavedShot": 15, "Goal": 16, "Card": 17, "SubstitutionOff": 18, "SubstitutionOn": 19,
@@ -42,7 +44,7 @@ Q = {"Longball": 1, "Cross": 2, "Head": 15, "RightFoot": 20, "OtherBodyPart": 21
      "SetPiece": 24, "FromCorner": 25, "DirectFreekick": 26, "OwnGoal": 28, "Assisted": 29, "Penalty": 9,
      "LeftFoot": 72, "Blocked": 82, "OutfielderBlock": 94, "GoalMouthY": 102, "GoalMouthZ": 103, "PassEndX": 140,
      "PassEndY": 141, "BigChance": 214, "KeyPass": 11113, "IntentionalGoalAssist": 154, "Yellow": 31, "Red": 33,
-     "SecondYellow": 32, "SmallBoxCentre": 16, "BoxCentre": 17, "OutOfBoxCentre": 18, "SmallBoxLeft": 60,
+     "SecondYellow": 32, "CornerTaken": 6, "GoalKick": 124, "Throughball": 4, "SmallBoxCentre": 16, "BoxCentre": 17, "OutOfBoxCentre": 18, "SmallBoxLeft": 60,
      "SmallBoxRight": 61, "BoxLeft": 63, "BoxRight": 64, "OutOfBoxLeft": 65, "OutOfBoxRight": 66}
 OK = {"value": 1, "displayName": "Successful"}
 NOK = {"value": 0, "displayName": "Unsuccessful"}
@@ -123,6 +125,15 @@ def convert(m, shot_flip_y=None):
                      "isManOfTheMatch": False, "field": side, "stats": {}}
             if st.get("rating"):
                 entry["stats"]["ratings"] = {"90": float(st["rating"])}
+            # per-player counts that have no location in Sofascore (WhoScored keeps them as {minute: n})
+            for ws_k, sf_k in (("passesTotal", "totalPass"), ("passesAccurate", "accuratePass"), ("touches", "touches"),
+                               ("tacklesTotal", "totalTackle"), ("interceptions", "interceptionWon"),
+                               ("aerialsWon", "aerialWon"), ("aerialsLost", "aerialLost"), ("dribblesWon", "wonContest"),
+                               ("dribblesAttempted", "totalContest"), ("foulsCommited", "fouls"), ("wasFouled", "wasFouled"),
+                               ("clearances", "totalClearance"), ("dispossessed", "dispossessed"), ("totalSaves", "saves"),
+                               ("possessionLost", "possessionLostCtrl"), ("duelsWon", "duelWon"), ("duelsLost", "duelLost")):
+                if st.get(sf_k):
+                    entry["stats"][ws_k] = {"90": float(st[sf_k])}
             players[side].append(entry)
 
     incidents = sorted((m.get("incidents") or {}).get("incidents") or [],
@@ -272,7 +283,8 @@ def convert(m, shot_flip_y=None):
         sec = int(s.get("timeSeconds") or tt * 60) % 60
         e = add(side_p, typ, tt, sec, pid, sx, sy, True, qs, isShot=not own, isGoal=(typ == "Goal"),
                 **({"isOwnGoal": True} if own else {}))
-        rows.append((e, side_p, typ == "Goal", _loc_xg(sx, sy, body == "Head", pen)))
+        e["_loc_xg"] = round(_loc_xg(sx, sy, body == "Head", pen), 4)
+        rows.append((e, side_p, typ == "Goal", e["_loc_xg"]))
         # the pass that made it: a team-mate's key pass that ended where the shot was taken. Passes have no
         # times (_untimed), so the xG models link only through relatedEventId, never "the pass just before".
         if not pen and not own:
@@ -301,6 +313,38 @@ def convert(m, shot_flip_y=None):
         for want, goals in ((scored or 0, True), (missed or 0, False)):
             for r in sorted([r for r in mine if r[2] == goals], key=lambda r: -r[3])[:int(want)]:
                 r[0]["qualifiers"].append(q("BigChance"))
+    # set pieces and through balls, which Sofascore does not tag per pass, from where the pass starts; the
+    # counts are capped by Sofascore's own match totals (corner kicks, goal kicks, accurate through balls)
+    gks = {p["playerId"] for s_ in players.values() for p in s_ if p["position"] == "GK"} | \
+          {p["player"]["id"] for s_ in ("home", "away") for p in (lu.get(s_) or {}).get("players") or [] if p.get("position") == "G"}
+    for side in ("home", "away"):
+        mine = [e for e in events if e["type"]["displayName"] == "Pass" and e["teamId"] == tid[side]]
+        for e in mine:
+            if e["x"] >= 98.5 and (e["y"] <= 1.5 or e["y"] >= 98.5):
+                e["qualifiers"].append(q("CornerTaken"))
+        want = int((stats.get("goalKicks") or {}).get(side) or 0)
+        cand = [e for e in mine if e.get("playerId") in gks and e["x"] <= 12 and 30 <= e["y"] <= 70]
+        for e in sorted(cand, key=lambda e: min(math.hypot(e["x"] - 5.5, e["y"] - yy) for yy in (40, 50, 60)))[:want]:
+            e["qualifiers"].append(q("GoalKick"))
+        want = int((stats.get("accurateThroughBall") or {}).get(side) or 0)
+        def tb(e):        # a forward ball into the last third, through the middle channels
+            dx = e.get("endX", e["x"]) - e["x"]
+            return dx if dx >= 12 and e.get("endX", 0) >= 70 and 15 <= e.get("endY", 50) <= 85 else -1
+        cand = [e for e in mine if e["outcomeType"]["value"] == 1 and tb(e) > 0
+                and not any(x["type"]["displayName"] in ("Cross", "CornerTaken") for x in e["qualifiers"])]
+        for e in sorted(cand, key=lambda e: -tb(e))[:want]:
+            e["qualifiers"].append(q("Throughball"))
+    # per-player shot and key-pass counts, like WhoScored's per-player stats
+    for side in ("home", "away"):
+        for pl in players[side]:
+            mine = [e for e in events if e.get("playerId") == pl["playerId"]]
+            n_sh = sum(1 for e in mine if e.get("isShot"))
+            n_ot = sum(1 for e in mine if e.get("isShot") and (e["type"]["displayName"] == "Goal" or (
+                e["type"]["displayName"] == "SavedShot" and not any(x["type"]["displayName"] == "Blocked" for x in e["qualifiers"]))))
+            n_kp = sum(1 for e in mine if e["type"]["displayName"] == "Pass" and any(x["type"]["displayName"] == "KeyPass" for x in e["qualifiers"]))
+            for k, v in (("shotsTotal", n_sh), ("shotsOnTarget", n_ot), ("passesKey", n_kp)):
+                if v:
+                    pl["stats"][k] = {"90": float(v)}
     for side in ("home", "away"):
         add(side, "End", end_min)
     events.sort(key=lambda e: (e["minute"], e["second"], e["eventId"]))
@@ -356,6 +400,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="replace a match already saved")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--no-fotmob", action="store_true", help="skip FotMob's line-up (positions, photos, big chances)")
     a = ap.parse_args()
     fixtures = load_schedule(a.season)
     if a.list:
@@ -402,6 +447,13 @@ def main():
             raw["meta"]["country"] = "Israel"
             p.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
             done += 1
+            if not a.no_fotmob:
+                try:
+                    if done > 1:
+                        time.sleep(fotmob_enrich.PAUSE)
+                    fotmob_enrich.enrich(p)
+                except Exception as exc:  # FotMob is extra: the match stays saved without it
+                    print(f"    (FotMob line-up not added: {exc!r}; run ligat/fotmob_enrich.py later)")
     print(f"{done} saved, {skipped} already there (--force to replace), {failed} not matched or failed, from {len(files)} file(s)")
 
 
