@@ -43,5 +43,10 @@
     "ligat ha al"
   ],
   "sofascore_id": 266,
-  "events_source": "sofascore"
+  "events_source": "sofascore",
+  "deductions": {
+    "2026-27": {
+      "Ironi Tiberias": 6
+    }
+  }
 }

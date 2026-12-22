@@ -336,53 +336,47 @@ def build_matches(season, schedule):
 
 
 def rank_rows(rows, matches):
-    """The table's order by the league's rules: points, then the games between the clubs that are level
-    (points, then goal difference) once all of those are played, again among any of them still level
-    when three or more were level, then goal difference, goals for, name.
-    The site applies the same rule in site/util.js RS_U.rank() (projection, position race)."""
-    overall = lambda r: (-r["GD"], -r["GF"], r["team"])
-
-    def own_games(level):
-        """The level clubs in the order of the games between them. When that small table still leaves
-        some of them level (three or more were level), those apply it again among themselves alone
-        (two clubs: their own two games) before goal difference decides."""
-        n = len(level)
-        if n < 2:
-            return level
-        own = {r["team"]: [0, 0] for r in level}            # points, goal difference
-        games = [m for m in matches if m["played"] and m["home"] in own and m["away"] in own]
-        if len(games) < n * (n - 1):
-            return level                                    # not all played yet: goal difference
-        for m in games:
-            d = m["hs"] - m["as"]
-            h, a = own[m["home"]], own[m["away"]]
-            h[0] += 3 if d > 0 else 1 if d == 0 else 0
-            a[0] += 3 if d < 0 else 1 if d == 0 else 0
-            h[1] += d
-            a[1] -= d
-        key = lambda r: (-own[r["team"]][0], -own[r["team"]][1])
-        level = sorted(level, key=lambda r: key(r) + overall(r))
-        res, i = [], 0
-        while i < n:
-            j = i + 1
-            while j < n and key(level[j]) == key(level[i]):
-                j += 1
-            res += own_games(level[i:j]) if 1 < j - i < n else level[i:j]
-            i = j
-        return res
-
-    rows = sorted(rows, key=lambda r: (-r["Pts"],) + overall(r))
+    """Ligat HaAl's order: points, goal difference, wins, goals for, then the games between the clubs
+    still level (points), then name. (Israel FA rules; FotMob lists the same tie-breakers.)
+    The site's RS_U.rank() must use goal difference for this league (league.json "tiebreak": "gd")."""
+    def h2h_pts(team, level):
+        own = {r["team"] for r in level}
+        pts = 0
+        for m in matches:
+            if not m["played"] or m["home"] not in own or m["away"] not in own or team not in (m["home"], m["away"]):
+                continue
+            d = (m["hs"] - m["as"]) * (1 if m["home"] == team else -1)
+            pts += 3 if d > 0 else 1 if d == 0 else 0
+        return pts
+    key = lambda r: (-r["Pts"], -r["GD"], -r["W"], -r["GF"])
+    rows = sorted(rows, key=lambda r: key(r) + (r["team"],))
     out, i = [], 0
     while i < len(rows):
         j = i + 1
-        while j < len(rows) and rows[j]["Pts"] == rows[i]["Pts"]:
+        while j < len(rows) and key(rows[j]) == key(rows[i]):
             j += 1
-        out += own_games(rows[i:j])
+        level = rows[i:j]
+        out += sorted(level, key=lambda r: (-h2h_pts(r["team"], level), r["team"])) if len(level) > 1 else level
         i = j
     return out
 
 
-def compute_standings(matches):
+def _deductions(matches, season=None):
+    """Points taken off by the league, per club: league.json "deductions": {"2026-27": {"Ironi Tiberias": 6}}."""
+    try:
+        with open(os.path.join(ROOT, "league.json"), encoding="utf-8") as fh:
+            ded = json.load(fh).get("deductions") or {}
+    except (OSError, ValueError):
+        return {}
+    seasons = {season} if season else {m.get("season") for m in matches if m.get("season")}
+    out = {}
+    for se in seasons:
+        for team, n in (ded.get(se) or {}).items():
+            out[team] = out.get(team, 0) + int(n)
+    return out
+
+
+def compute_standings(matches, season=None):
     """Single 20-team league table from finished results, ranked by the league's rules (rank_rows)."""
     T = {}
     for m in matches:
@@ -419,6 +413,11 @@ def compute_standings(matches):
         # PPDA: season average of the per-match values (a rate stat, not a sum).
         r["ppda"] = round(r["ppda_sum"] / r["ppda_n"], 2) if r["ppda_n"] else None
         del r["ppda_sum"], r["ppda_n"]
+    ded = _deductions(matches, season)
+    for r in rows:
+        if ded.get(r["team"]):
+            r["Pts"] -= ded[r["team"]]
+            r["ded"] = ded[r["team"]]
     rows = rank_rows(rows, matches)
     for i, r in enumerate(rows, 1):
         r["rank"] = i
@@ -467,7 +466,7 @@ def build_season(season):
                 "standings": [], "matches": [], "xgRecords": [], "crests": {}, "teams": []}
 
     matches, crests = build_matches(season, schedule)
-    standings = compute_standings(matches)
+    standings = compute_standings(matches, season)
     xg_records = build_xg_records(matches)
     played = [m for m in matches if m["played"]]
     with_xg = [m for m in played if m["xg_home"] is not None]

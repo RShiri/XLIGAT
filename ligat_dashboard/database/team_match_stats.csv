@@ -1,0 +1,15 @@
+match_id,date,team,opponent,side,goals,conceded,possession,shots,sot,passes,pass_acc,big_chances,big_missed,saves,fouls,duels_won,xg
+1000015350,2026-12-18,Hapoel Jerusalem FC,Hapoel Petah Tikva,home,0,1,58,21,5,532,83,3,3,2,0,66,2.15
+1000015350,2026-12-18,Hapoel Petah Tikva,Hapoel Jerusalem FC,away,1,0,42,6,3,379,84,2,1,5,0,34,0.82
+1000015347,2026-12-19,Hapoel Tel Aviv,Hapoel Haifa,home,1,1,60,19,4,520,80,1,1,0,0,67,1.18
+1000015347,2026-12-19,Hapoel Haifa,Hapoel Tel Aviv,away,1,1,40,7,1,341,70,1,1,3,0,33,0.52
+1000015345,2026-12-19,Maccabi Petach Tikva,Bnei Sakhnin,home,2,2,56,16,4,640,89,2,1,0,0,45,1.56
+1000015345,2026-12-19,Bnei Sakhnin,Maccabi Petach Tikva,away,2,2,44,10,2,510,84,2,1,2,0,55,1.05
+1000015351,2026-12-19,Ironi Tiberias,Hapoel Ironi Kiryat Shmona,home,0,2,50,18,5,454,81,3,3,4,0,46,1.85
+1000015351,2026-12-19,Hapoel Ironi Kiryat Shmona,Ironi Tiberias,away,2,0,50,18,6,456,78,5,3,5,0,54,2.9
+1000015346,2026-12-19,Maccabi Netanya,Beitar Jerusalem,home,3,1,42,16,6,386,77,6,3,3,0,57,2.8
+1000015346,2026-12-19,Beitar Jerusalem,Maccabi Netanya,away,1,3,58,14,4,531,82,1,1,3,0,43,0.92
+1000015348,2026-12-20,Hapoel Beer Sheva,Hapoel Ramat Gan,home,1,3,72,15,5,642,84,2,1,1,0,47,1.49
+1000015348,2026-12-20,Hapoel Ramat Gan,Hapoel Beer Sheva,away,3,1,28,9,4,253,66,3,2,4,0,53,1.25
+1000015349,2026-12-21,Maccabi Haifa,Maccabi Tel Aviv,home,0,1,54,15,3,546,84,1,1,2,0,65,0.85
+1000015349,2026-12-21,Maccabi Tel Aviv,Maccabi Haifa,away,1,0,46,12,3,456,81,1,0,3,0,35,0.81

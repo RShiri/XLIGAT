@@ -90,5 +90,10 @@
     ]
   },
   "cross": false,
-  "_cross_doc": "User's rule (2026-12-22): Ligat HaAl never enters the cross-league views (home page tabs, cross/*.js, combined rankings). build_cross.js / cross.js must skip leagues with cross:false."
+  "_cross_doc": "User's rule (2026-12-22): Ligat HaAl never enters the cross-league views (home page tabs, cross/*.js, combined rankings). build_cross.js / cross.js must skip leagues with cross:false.",
+  "deductions": {
+    "2026-27": {
+      "Ironi Tiberias": 6
+    }
+  }
 }

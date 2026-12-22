@@ -197,7 +197,8 @@ def convert(m, shot_flip_y=None):
             good = bool(a.get("outcome"))
             if k == "passes":
                 ec = a.get("passEndCoordinates") or {}
-                qs = [q("PassEndX", ec.get("x")), q("PassEndY", ec.get("y"))]
+                has_end = ec.get("x") is not None and ec.get("y") is not None
+                qs = [q("PassEndX", ec.get("x")), q("PassEndY", ec.get("y"))] if has_end else []
                 if typ == "cross":
                     qs.append(q("Cross"))
                 if a.get("isLongBall"):
@@ -206,7 +207,8 @@ def convert(m, shot_flip_y=None):
                     qs.append(q("KeyPass"))
                 if a.get("isAssist"):
                     qs.append(q("IntentionalGoalAssist"))
-                e = add(side, "Pass", mnt, sec, pid, x, y, good, qs, endX=ec.get("x"), endY=ec.get("y"), _untimed=True)
+                e = add(side, "Pass", mnt, sec, pid, x, y, good, qs, _untimed=True,
+                        **({"endX": ec["x"], "endY": ec["y"]} if has_end else {}))
                 if a.get("keypass") or a.get("isAssist"):
                     keypasses.append(e)
             elif k == "dribbles":
