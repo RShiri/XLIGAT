@@ -15,3 +15,6 @@ Apply only once RSoccer is free (another session is publishing it):
   plus `--fotmob-only`-style handling: WhoScored has no events for Israel; events come from Sofascore
   (`ligat/import_sofascore.py`), and `sync_all.due_matches()` must not ask WhoScored for this league.
 * `daylight.css` `--band/--deep/--tint` and `home.css --acc` for #22d3c5.
+* **Never in the cross-league views** (the user's rule, 2026-12-22): `"cross": false` in league.json; `tools/build_cross.js`
+  and `cross.js` must skip such a league (home page tabs, `cross/<season>.js`, combined rankings and percentiles).
+  It keeps its competition card on the home page and its own pages.
