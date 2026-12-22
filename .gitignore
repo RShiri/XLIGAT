@@ -1,0 +1,24 @@
+# Raw WhoScored match JSONs are huge (~2 MB each) and stay local (backed up by RSoccer/tools/backup_raw.py);
+# the built ligat_dashboard/ files are what RSoccer imports.
+ligat/matches/
+ligat/output/
+ligat_png/
+.env
+.claude/
+__pycache__/
+*.py[cod]
+*.bak
+*.log
+venv/
+.venv/
+
+# WhoScored id cache (machine-local)
+ligat/whoscored_ids.json
+
+# half-written match file / "rebuild needed" mark (backfill.py)
+*.part
+.rebuild_pending
+
+# incremental build cache (local, see <pkg>_dashboard/build_cache.py)
+.build_cache.json
+.build_cache.json.tmp

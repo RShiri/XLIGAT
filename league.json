@@ -1,0 +1,47 @@
+{
+  "key": "ligat",
+  "pkg": "ligat",
+  "dash": "ligat_dashboard",
+  "png_dir": "ligat_png",
+  "crests": "team_logos/ligat",
+  "env": "LIGAT",
+  "name": "Ligat HaAl",
+  "name_he": "ליגת העל",
+  "brand": [
+    "Ligat",
+    "HaAl"
+  ],
+  "short": "LIGAT",
+  "xg_league": "LigatHaAl",
+  "fotmob_id": 127,
+  "format": "split",
+  "tiebreak": "gd",
+  "accent": "#22d3c5",
+  "palette": {
+    "accent": "#22d3c5",
+    "accent_dim": "#18978d"
+  },
+  "aliases": [],
+  "country": "Israel",
+  "country_he": "ישראל",
+  "order": 7,
+  "status": "planned",
+  "own_files": [
+    "portfolio-content.js"
+  ],
+  "ws_url": "https://www.whoscored.com/Regions/107/Tournaments/97/Israel-Ligat-ha-Al",
+  "seasons_wanted": [
+    "2026-27"
+  ],
+  "_doc": "Ligat HaAl: planned. Events from Sofascore (per-player action lists, no times), fixtures/line-ups from FotMob. Repo XLIGAT.",
+  "repo": "https://github.com/RShiri/XLIGAT",
+  "teams": 14,
+  "ccode": "ISR",
+  "fotmob_names": [
+    "ligat ha'al",
+    "ligat haal",
+    "ligat ha al"
+  ],
+  "sofascore_id": 266,
+  "events_source": "sofascore"
+}
