@@ -10,7 +10,7 @@ Run once a day by the scheduled task \\RSoccer\\RSoccer_Ligat (RSoccer/tools/reg
      Downloads\\ligat_26-27_r<N>.json) is imported (FotMob positions added), the dashboard rebuilt and
      RSoccer published (sync_all.publish, which takes the publish lock and refreshes the highlights). No file
      yet = the round's FotMob results are published once, and `py ligat/rounds_due.py` lists it for the user
-     (a Claude scheduled task tells the user which round to save).
+     (asked on demand; no notification of any kind, the user's choice).
 
 Nothing here contacts WhoScored. State: ligat/matches/round_state.json (published rounds), log: ligat/round_update.log.
     py ligat/round_update.py            # what the task runs

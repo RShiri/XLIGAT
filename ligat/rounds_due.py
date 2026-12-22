@@ -5,7 +5,7 @@ postponed) and not every finished match of it has been imported from Sofascore. 
 round: number, dates, the file to save, and whether the official highlights were found. Nothing due: `none`.
 
     py -3.12 ligat/rounds_due.py
-A Claude scheduled task runs it daily and tells the user which round to save (ligat/sofascore_saver.js).
+Asked on demand ("which round do I download?"); no scheduled reminder (the user's choice, 2026-12-22).
 """
 from __future__ import annotations
 
