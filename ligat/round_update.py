@@ -92,7 +92,18 @@ def rounds(s, now):
     return out
 
 
+def _push_repo(note):
+    """Commit and push XLIGAT's built files (never raw matches: git-ignored). A failure is only logged."""
+    run(["git", "add", "ligat_dashboard", "ligat/schedules"])
+    if run(["git", "diff", "--cached", "--quiet"])[0] == 0:
+        return
+    run(["git", "commit", "-q", "-m", f"[LIGAT] {note}"])
+    run(["git", "pull", "--no-rebase", "-q"])
+    run(["git", "push", "-q"])
+
+
 def _publish(note):
+    _push_repo(note)
     sys.path.insert(0, str(RSOCCER / "tools"))
     import sync_all as S            # the one publish (lock, generated paths only; runs videos.py for the highlights)
     return S.publish(True, [note])
