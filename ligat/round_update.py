@@ -98,8 +98,8 @@ def _push_repo(note):
     if run(["git", "diff", "--cached", "--quiet"])[0] == 0:
         return
     run(["git", "commit", "-q", "-m", f"[LIGAT] {note}"])
-    run(["git", "pull", "--no-rebase", "-q"])
-    run(["git", "push", "-q"])
+    run(["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "pull", "--no-rebase", "-q"])
+    run(["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-q"])
 
 
 def _publish(note):
