@@ -139,9 +139,12 @@ def convert(m, shot_flip_y=None):
     incidents = sorted((m.get("incidents") or {}).get("incidents") or [],
                        key=lambda i: (i.get("time") or 0, i.get("addedTime") or 0, i.get("reversedPeriodTime") or 0))
     end_min = 90
-    for i in incidents:
-        if i.get("incidentType") == "period" and (i.get("text") == "FT" or i.get("time") == 90):
-            end_min = max(end_min, 90 + int(i.get("addedTime") or 0))
+    # the last minute anything happened (Sofascore's period markers say addedTime 999 = unknown)
+    for i in list(incidents) + list((m.get("shotmap") or {}).get("shotmap") or []):
+        add_t = int(i.get("addedTime") or 0)
+        if 0 <= add_t < 30 and int(i.get("time") or 0) >= 90:
+            end_min = max(end_min, 90 + add_t)
+    end_min = min(end_min, 100)
     on = {pid: (0 if any(pl["playerId"] == pid and pl["isFirstEleven"] for s in players.values() for pl in s) else None)
           for pid in team_of}
     off = {pid: end_min for pid in team_of}

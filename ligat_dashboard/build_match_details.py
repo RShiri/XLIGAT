@@ -635,6 +635,9 @@ def extract(match_data):
         "venue": meta.get("venue", ""),
         "stage": meta.get("stage", ""),
         "maxMin": max_min,
+        # Sofascore matches: passes and other actions have no real time (shots, cards and subs do), so the
+        # Match Centre shows views that play over time (team shape, pass explorer minutes) as the whole match
+        "untimed": bool(match_data.get("_no_event_times")),
         # "fotmob": saved from FotMob alone, so the shots carry FotMob's own xG (see xg_model);
         # the Match Centre labels the total accordingly. "model": our own xG.
         "xgSource": "model" if {"whoscored", "sofascore"} & set(match_data.get("_sources") or ["whoscored"]) else "fotmob",
