@@ -8,8 +8,9 @@ Run once a day by the scheduled task \\RSoccer\\RSoccer_Ligat (RSoccer/tools/reg
      out: postponed) and its last match kicked off 48 h+ ago, and the round is not published yet;
   3. for each due round: the Sofascore file the user saves by hand (ligat/sofascore_saver.js ->
      Downloads\\ligat_26-27_r<N>.json) is imported (FotMob positions added), the dashboard rebuilt and
-     RSoccer published (sync_all.publish, which takes the publish lock). No file yet = a Windows
-     notification asking for it, and the round waits for the next day's run.
+     RSoccer published (sync_all.publish, which takes the publish lock and refreshes the highlights). No file
+     yet = the round's FotMob results are published once, and `py ligat/rounds_due.py` lists it for the user
+     (a Claude scheduled task tells the user which round to save).
 
 Nothing here contacts WhoScored. State: ligat/matches/round_state.json (published rounds), log: ligat/round_update.log.
     py ligat/round_update.py            # what the task runs
@@ -91,16 +92,10 @@ def rounds(s, now):
     return out
 
 
-def notify(title, text):
-    """A Windows toast (no module needed); a failure is only logged."""
-    ps = ("[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null;"
-          "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
-          f"$t = $x.GetElementsByTagName('text'); $t.Item(0).InnerText = '{title}'; $t.Item(1).InnerText = '{text}';"
-          "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('RSoccer').Show([Windows.UI.Notifications.ToastNotification]::new($x))")
-    try:
-        subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=60)
-    except Exception as e:
-        log(f"  notification failed: {e!r}")
+def _publish(note):
+    sys.path.insert(0, str(RSOCCER / "tools"))
+    import sync_all as S            # the one publish (lock, generated paths only; runs videos.py for the highlights)
+    return S.publish(True, [note])
 
 
 def main():
@@ -125,14 +120,18 @@ def main():
     if not due:
         log(f"ligat: nothing due ({len(done)} rounds published)")
         return
-    ready, missing = [], []
-    for r in due:
-        (ready if (DL / f"ligat_{s[2:]}_r{r}.json").exists() else missing).append(r)
-    if missing:
-        log(f"ligat: rounds {missing} are due, waiting for their Sofascore file in Downloads")
-        notify("ליגת העל: מחזור " + ", ".join(map(str, missing)) + " מוכן",
-               "פתח את Sofascore, הדבק את sofascore_saver.js והקלד " + ",".join(map(str, missing)))
-    if not ready:
+    ready = [r for r in due if (DL / f"ligat_{s[2:]}_r{r}.json").exists()]
+    fresh = [r for r in due if r not in ready and r not in set(st.get(s + "_refreshed", []))]
+    if not ready and not fresh:
+        log(f"ligat: rounds {due} due, waiting for their Sofascore file (py ligat/rounds_due.py)")
+        return
+    if fresh and not ready:
+        # the round's results from FotMob go on the site once, two days after; its events follow when the file is saved
+        rc, _ = run([PY, "ligat_dashboard/build_site.py"])
+        if rc == 0 and (a.no_push or _publish(f"Ligat HaAl round {', '.join(map(str, fresh))} results")):
+            st[s + "_refreshed"] = sorted(set(st.get(s + "_refreshed", [])) | set(fresh))
+            STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+            log(f"ligat: rounds {fresh} results published; waiting for their Sofascore file")
         return
     rc, out = run([PY, "ligat/import_sofascore.py", "--season", s, "--dir", str(DL)])
     log(f"ligat: rounds {ready}: import rc={rc}: {out.strip().splitlines()[-1] if out.strip() else ''}")
@@ -143,9 +142,7 @@ def main():
         log("ligat: build failed, will retry tomorrow")
         return
     if not a.no_push:
-        sys.path.insert(0, str(RSOCCER / "tools"))
-        import sync_all as S            # the one publish (lock, generated paths only)
-        if not S.publish(True, [f"Ligat HaAl round {', '.join(map(str, ready))}"]):
+        if not _publish(f"Ligat HaAl round {', '.join(map(str, ready))}"):
             log("ligat: RSoccer publish refused or failed, will retry tomorrow")
             return
     st[s] = sorted(done | set(ready))
