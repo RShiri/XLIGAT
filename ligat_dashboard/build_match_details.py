@@ -637,7 +637,7 @@ def extract(match_data):
         "maxMin": max_min,
         # "fotmob": saved from FotMob alone, so the shots carry FotMob's own xG (see xg_model);
         # the Match Centre labels the total accordingly. "model": our own xG.
-        "xgSource": "model" if "whoscored" in (match_data.get("_sources") or ["whoscored"]) else "fotmob",
+        "xgSource": "model" if {"whoscored", "sofascore"} & set(match_data.get("_sources") or ["whoscored"]) else "fotmob",
         "shots": shots,
         "passes": passes,
         "dribbles": dribbles,
