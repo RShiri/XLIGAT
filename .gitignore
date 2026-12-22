@@ -22,3 +22,4 @@ ligat/whoscored_ids.json
 # incremental build cache (local, see <pkg>_dashboard/build_cache.py)
 .build_cache.json
 .build_cache.json.tmp
+ligat/round_update.log
