@@ -62,7 +62,7 @@ LIGAT_FOTMOB_ID = int(os.environ.get("LIGAT_FOTMOB_LEAGUE_ID", 127))
 LIGAT_FOTMOB_NAMES = {"ligat ha'al", "ligat haal", "ligat ha al"}
 
 # WhoScored Ligat HaAl fixtures page. WhoScored serves the CURRENT season from the
-# season-less tournament URL (Region 108 = Italy, Tournament 5 = Ligat HaAl),
+# season-less tournament URL (Region 107 = Israel, Tournament 97 = Ligat HaAl),
 # which is what we want for a live season. For an archived season set LIGAT_WHOSCORED_URLS
 # (pipe-separated) to the season-specific .../Seasons/<sid>/Stages/<stid>/Fixtures/...
 # page. LIGAT_WHOSCORED_URL still works for a single page.
@@ -1347,13 +1347,13 @@ def _build_whoscored_url(home_name: str, away_name: str, ws_match_id: int | None
             entry = cache.get(str(ws_match_id))
             if entry and entry.get("slug"):
                 slug = entry["slug"]
-                return f"https://www.whoscored.com/matches/{ws_match_id}/live/italy-serie-a-{slug}"
+                return f"https://www.whoscored.com/matches/{ws_match_id}/live/israel-ligat-ha-al-{slug}"
         except Exception:
             pass
     # Fallback: derive slug from team names
     h = _ws_slug_key(home_name)
     a = _ws_slug_key(away_name)
-    return f"https://www.whoscored.com/matches/{ws_match_id}/live/italy-serie-a-{h}-{a}"
+    return f"https://www.whoscored.com/matches/{ws_match_id}/live/israel-ligat-ha-al-{h}-{a}"
 
 
 def whoscored_search_match_id(home_name: str, away_name: str) -> int | None:
@@ -1569,7 +1569,7 @@ def build_match_json(fm_data: dict, ws_data: dict | None,
                      xml_match: dict | None = None) -> dict:
     """
     Merge FotMob details + optional WhoScored event stream into the
-    seriea match schema expected by renderer.py.
+    ligat match schema expected by renderer.py.
 
     When FotMob JSON details are unavailable (fm_data has _fotmob_unavailable=True),
     names/scores are taken from xml_match (the dict parsed from the XML feed)

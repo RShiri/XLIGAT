@@ -28,7 +28,7 @@ from xg_model import (SHOT_TYPES, shot_xg, match_xg_by_event, match_xgot_by_even
                       player_full_name, ascii_name, is_shootout, player_xa_from_events)
 
 # raw scrapes are git-ignored and absent in this clone; LIGAT_MATCH_DIR lets a
-# rebuild point at the dev copy (Desktop\XWORLDCUPTWIT\seriea\matches)
+# rebuild point at the dev copy (Desktop\XWORLDCUPTWIT\ligat\matches)
 MATCH_DIR = os.environ.get("LIGAT_MATCH_DIR") or os.path.join(ROOT, "ligat", "matches")
 OUT_DIR = os.path.join(HERE, "matches_detail")
 

@@ -12,7 +12,7 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "ligat_dashboard"), os.path.join(ROOT, "ligat")]
 
-from seriea import shot_rules as R, scraper  # noqa: E402
+from ligat import shot_rules as R, scraper  # noqa: E402
 import build_match_details as BMD  # noqa: E402
 import build_players as BP  # noqa: E402
 import build_schedule as BS  # noqa: E402

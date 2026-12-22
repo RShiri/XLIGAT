@@ -20,8 +20,8 @@
 .PARAMETER WhatIf      Show what would be registered without creating tasks.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File seriea\register_tasks.ps1 -Season 2025-26
-    powershell -ExecutionPolicy Bypass -File seriea\register_tasks.ps1 -Season 2026-27 -DaysAhead 14
+    powershell -ExecutionPolicy Bypass -File ligat\register_tasks.ps1 -Season 2025-26
+    powershell -ExecutionPolicy Bypass -File ligat\register_tasks.ps1 -Season 2026-27 -DaysAhead 14
 #>
 
 param(
@@ -33,14 +33,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\seriea
+$ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\ligat
 $RepoRoot     = Split-Path -Parent $ScriptDir                        # repo root
 $ScheduleJson = Join-Path $ScriptDir ("schedules\SCHEDULE_" + $Season + ".json")
 $PythonExe    = "C:\Users\puzik\AppData\Local\Python\pythoncore-3.14-64\python.exe"
 $TaskFolder   = "\LIGAT"
 
 if (-not (Test-Path $ScheduleJson)) {
-    Write-Error "Schedule not found: $ScheduleJson. Run: py seriea\build_schedule.py --season $Season"
+    Write-Error "Schedule not found: $ScheduleJson. Run: py ligat\build_schedule.py --season $Season"
     exit 1
 }
 if (-not (Test-Path $PythonExe)) {
@@ -100,5 +100,5 @@ Write-Host "Registered : $registered" -ForegroundColor Cyan
 Write-Host "Skipped (past) $skippedPast  (beyond window) $skippedFar  (no kickoff time) $skippedNoTime"
 Write-Host ""
 Write-Host "View tasks:   Get-ScheduledTask -TaskPath '\LIGAT\*'"
-Write-Host "Remove all:   powershell -ExecutionPolicy Bypass -File seriea\unregister_tasks.ps1"
+Write-Host "Remove all:   powershell -ExecutionPolicy Bypass -File ligat\unregister_tasks.ps1"
 Write-Host ""

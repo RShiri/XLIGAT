@@ -32,7 +32,7 @@ sys.path.insert(0, str(_REPO_ROOT))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from seriea import scraper
+from ligat import scraper
 from ligat.run_match import run_match
 from ligat.progress_log import log_scrape
 

@@ -3,7 +3,7 @@
     Removes all LIGAT scheduled tasks created by register_tasks.ps1.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File seriea\unregister_tasks.ps1
+    powershell -ExecutionPolicy Bypass -File ligat\unregister_tasks.ps1
 #>
 
 $ErrorActionPreference = "SilentlyContinue"

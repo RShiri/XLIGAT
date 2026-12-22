@@ -107,7 +107,7 @@ def match_xg_by_event(match_data):
         t = ev.get("type", {})
         dn = t.get("displayName") if isinstance(t, dict) else None
         if dn == "Pass":
-            prev_pass = ev
+            prev_pass = None if ev.get("_untimed") else ev   # Sofascore passes have no time: link by relatedEventId only
         if not isinstance(t, dict) or dn not in _V3_SHOT_TYPES:
             continue
         if _v3_is_shootout(ev) or "OwnGoal" in _v3_qual_set(ev):
@@ -152,7 +152,7 @@ def match_xgot_by_event(match_data):
         t = ev.get("type", {})
         dn = t.get("displayName") if isinstance(t, dict) else None
         if dn == "Pass":
-            prev_pass = ev
+            prev_pass = None if ev.get("_untimed") else ev   # Sofascore passes have no time: link by relatedEventId only
         if not is_on_target(ev):          # off target, or blocked before it reached the goal
             continue
         xgot = _XGOT.xgot_from_shot_event(ev, byid, prev_pass, league=_LEAGUE)

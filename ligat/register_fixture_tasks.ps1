@@ -3,7 +3,7 @@
     Registers one Windows Scheduled Task PER upcoming Ligat HaAl match in a season,
     each firing at kick-off + 3h and running:
 
-        py seriea\weekly_update.py --season <SEASON>
+        py ligat\weekly_update.py --season <SEASON>
 
     weekly_update.py re-scans the whole season (refresh fixtures, scrape whatever's
     newly finished via backfill.py, rebuild the dashboard, plain `git push`), so
@@ -28,7 +28,7 @@
 .PARAMETER WhatIf       Show what would be registered without creating tasks.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File seriea\register_fixture_tasks.ps1 -Season 2026-27
+    powershell -ExecutionPolicy Bypass -File ligat\register_fixture_tasks.ps1 -Season 2026-27
 #>
 
 param(
@@ -39,14 +39,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\seriea
+$ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\ligat
 $RepoRoot     = Split-Path -Parent $ScriptDir                        # repo root
 $ScheduleJson = Join-Path $ScriptDir ("schedules\SCHEDULE_" + $Season + ".json")
 $PythonExe    = "C:\Users\puzik\AppData\Local\Python\pythoncore-3.14-64\python.exe"
 $TaskFolder   = "\LIGAT"
 
 if (-not (Test-Path $ScheduleJson)) {
-    Write-Error ("Schedule not found: " + $ScheduleJson + ". Run: py seriea\build_schedule.py --season " + $Season)
+    Write-Error ("Schedule not found: " + $ScheduleJson + ". Run: py ligat\build_schedule.py --season " + $Season)
     exit 1
 }
 if (-not (Test-Path $PythonExe)) {
@@ -66,7 +66,7 @@ Write-Host "Python      : $PythonExe"
 Write-Host "Working dir : $RepoRoot"
 Write-Host "Task folder : Task Scheduler $TaskFolder"
 Write-Host "Window      : now to $($cutoff.ToString('yyyy-MM-dd HH:mm'))  [$DaysAhead days]"
-Write-Host "Runs        : py seriea\weekly_update.py --season $Season"
+Write-Host "Runs        : py ligat\weekly_update.py --season $Season"
 Write-Host ("=" * 70)
 
 $registered = 0; $skippedPast = 0; $skippedFar = 0; $skippedNoTime = 0
@@ -86,7 +86,7 @@ foreach ($g in $games) {
     $fid   = $g.fotmob_id
     $taskName = "LIGATScrape_" + $Season.Replace('-','') + "_" + $fid + "_" + $hName + "_vs_" + $aName
 
-    $pyArgs = "seriea\weekly_update.py --season " + $Season
+    $pyArgs = "ligat\weekly_update.py --season " + $Season
 
     $label = "MD$($g.matchday)  $fid  $($g.home) vs $($g.away)  scrape $($scrapeAt.ToString('yyyy-MM-dd HH:mm'))"
 

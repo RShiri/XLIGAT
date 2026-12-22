@@ -15,8 +15,8 @@
 .PARAMETER WhatIf     Show what would be registered without creating the task.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File seriea\register_weekly_task.ps1
-    powershell -ExecutionPolicy Bypass -File seriea\register_weekly_task.ps1 -DayOfWeek Monday -Time 09:00
+    powershell -ExecutionPolicy Bypass -File ligat\register_weekly_task.ps1
+    powershell -ExecutionPolicy Bypass -File ligat\register_weekly_task.ps1 -DayOfWeek Monday -Time 09:00
 #>
 
 param(
@@ -29,7 +29,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$ScriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\seriea
+$ScriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\ligat
 $RepoRoot   = Split-Path -Parent $ScriptDir                        # repo root
 $PythonExe  = "C:\Users\puzik\AppData\Local\Python\pythoncore-3.14-64\python.exe"
 $TaskFolder = "\LIGAT"
@@ -40,7 +40,7 @@ if (-not (Test-Path $PythonExe)) {
     $PythonExe = (Get-Command py).Source
 }
 
-$pyArgs = "seriea\weekly_update.py"
+$pyArgs = "ligat\weekly_update.py"
 if ($NoPush) { $pyArgs += " --no-push" }
 
 $startTime = [datetime]::ParseExact($Time, "HH:mm", $null)

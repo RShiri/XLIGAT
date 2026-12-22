@@ -4,14 +4,14 @@
 
 The calendar pages back with #dayChangeBtn-prev. Some pages render an empty table at random
 (AJAX lag), so each pass uses a FRESH driver and the result is the union of all passes, saved
-after every page. Only links whose slug says serie-a count (the page also links other leagues).
+after every page. Only links whose slug says ligat-ha-al count (the page also links other leagues).
 """
 import argparse, re, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ligat.scrape_whoscored import make_driver, _cal_label
 
-LINK = re.compile(r'/[Mm]atches/(\d+)/[^"\']*serie-a', re.I)
+LINK = re.compile(r'/[Mm]atches/(\d+)/[^"\']*ligat-ha-al', re.I)
 
 
 def one_pass(url, ids, out, max_pages=60):

@@ -133,7 +133,7 @@ class XGOTScorer:
             t = ev.get("type", {})
             dn = t.get("displayName") if isinstance(t, dict) else None
             if dn == "Pass":
-                prev_pass = ev
+                prev_pass = None if ev.get("_untimed") else ev   # Sofascore passes have no time: link by relatedEventId only
             xgot = self.xgot_from_shot_event(ev, byid, prev_pass, league=league)
             if xgot is not None:
                 yield ev.get("eventId"), xgot

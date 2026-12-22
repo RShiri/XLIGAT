@@ -123,7 +123,7 @@ def iter_ontarget_shots(match_data, league="", match_id=""):
         t = ev.get("type", {})
         dn = t.get("displayName") if isinstance(t, dict) else None
         if dn == "Pass":
-            prev_pass = ev
+            prev_pass = None if ev.get("_untimed") else ev   # Sofascore passes have no time: link by relatedEventId only
         if not isinstance(t, dict) or dn not in ON_TARGET_TYPES:
             continue
         if is_shootout(ev):
