@@ -374,6 +374,50 @@ def _pop_xg(buckets, team, player, minute):
     return vals.pop(0) if vals else None
 
 
+def _receivers_by_position(match_data, events):
+    """Sofascore matches have no event order: the receiver of a successful pass is the team-mate on the pitch
+    whose average position (Sofascore) is closest to where the pass ended. An estimate, for the pass network."""
+    avg = {}
+    for side in ("home", "away"):
+        for a in (match_data.get("_sofascore_avgpos") or {}).get(side) or []:
+            if a.get("playerId") is not None and a.get("x") is not None:
+                avg[a["playerId"]] = (float(a["x"]), float(a["y"]))
+    team = {}
+    for side in ("home", "away"):
+        for p in (match_data.get(side) or {}).get("players") or []:
+            team[p["playerId"]] = (match_data.get(side) or {}).get("teamId")
+    on, off = {}, {}
+    for side in ("home", "away"):
+        for p in (match_data.get(side) or {}).get("players") or []:
+            if p.get("isFirstEleven"):
+                on[p["playerId"]] = 0
+    for ev in events:
+        t = (ev.get("type") or {}).get("displayName")
+        if t == "SubstitutionOn":
+            on[ev.get("playerId")] = ev.get("minute", 0)
+        elif t == "SubstitutionOff" or (t == "Card" and ev.get("cardType", {}).get("displayName") in ("Red", "SecondYellow")):
+            off[ev.get("playerId")] = ev.get("minute", 999)
+    out = {}
+    for i, ev in enumerate(events):
+        if (ev.get("type") or {}).get("displayName") != "Pass" or ev.get("outcomeType", {}).get("displayName") != "Successful":
+            continue
+        ex, ey, mn, me = ev.get("endX"), ev.get("endY"), ev.get("minute", 0), ev.get("playerId")
+        if ex is None:
+            continue
+        best, bd = None, 1e9
+        for pid, (ax, ay) in avg.items():
+            if pid == me or team.get(pid) != ev.get("teamId") or pid not in on:
+                continue
+            if not (on[pid] <= mn <= off.get(pid, 999)):
+                continue
+            d = (ax - ex) ** 2 + ((ay - ey) * 0.65) ** 2
+            if d < bd:
+                best, bd = pid, d
+        if best is not None:
+            out[i] = player_full_name(match_data, best)
+    return out
+
+
 def extract(match_data):
     """Build the detail dict for one match (assumes it has events)."""
     home, away = match_data.get("home", {}), match_data.get("away", {})
@@ -399,7 +443,11 @@ def extract(match_data):
     # (mirrors the renderer's pass-network method). Keyed by event index.
     events = match_data.get("events", [])
     receiver = {}
+    if match_data.get("_no_event_times"):
+        receiver = _receivers_by_position(match_data, events)
     for i, ev in enumerate(events):
+        if match_data.get("_no_event_times"):
+            break
         t = ev.get("type", {})
         if not isinstance(t, dict) or t.get("displayName") != "Pass":
             continue
