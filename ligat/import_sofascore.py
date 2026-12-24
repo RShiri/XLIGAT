@@ -107,6 +107,48 @@ def _period(minute):
 
 
 
+def name_assisters(events, incidents):
+    """Give every goal the assister Sofascore names in its incidents (assist1), as _assist_player_id, and his pass
+    (isAssist) as _assist_event_id. None = no assist. relatedPlayerId stays the nearest key pass: a guess from the
+    pass ends, right for only about half of the goals, that the xG model reads as the pass before the shot.
+    Returns how many goals changed."""
+    def has(e, name):
+        return any(x["type"]["displayName"] == name for x in e.get("qualifiers") or [])
+    left = [i for i in incidents if i.get("incidentType") == "goal" and i.get("incidentClass") != "ownGoal"]
+    passes = [e for e in events if e["type"]["displayName"] == "Pass" and has(e, "IntentionalGoalAssist")]
+    changed = 0
+    for g in events:
+        if g["type"]["displayName"] != "Goal" or g.get("isOwnGoal"):
+            continue
+        same = [i for i in left if (i.get("player") or {}).get("id") == g.get("playerId")
+                and abs(int(i.get("time") or 0) - g["minute"]) <= 1]
+        inc = min(same, key=lambda i: abs(int(i.get("time") or 0) - g["minute"]), default=None)
+        if inc:
+            left.remove(inc)
+        pid = ((inc or {}).get("assist1") or {}).get("id")
+        mine = [e for e in passes if pid is not None and e.get("playerId") == pid]
+        ps = min(mine, key=lambda e: math.hypot(e.get("endX", e["x"]) - g["x"], e.get("endY", e["y"]) - g["y"]), default=None)
+        if ps:
+            passes.remove(ps)
+        new = {"_assist_player_id": pid, "_assist_event_id": ps["eventId"] if ps else None}
+        if any(k not in g or g[k] != v for k, v in new.items()):
+            g.update(new)
+            changed += 1
+    return changed
+
+
+def add_assisters(path, m):
+    """name_assisters() for a match saved before 2026-12-24. True when the file changed."""
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if "sofascore" not in (raw.get("_sources") or []) or \
+            not name_assisters(raw.get("events") or [], (m.get("incidents") or {}).get("incidents") or []):
+        return False
+    tmp = path.with_suffix(".part")
+    tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+    return True
+
+
 def convert(m, shot_flip_y=None):
     """One saved Sofascore match -> (matchCentreData, extras, notes)."""
     ev = m["event"]
@@ -348,6 +390,7 @@ def convert(m, shot_flip_y=None):
             for k, v in (("shotsTotal", n_sh), ("shotsOnTarget", n_ot), ("passesKey", n_kp)):
                 if v:
                     pl["stats"][k] = {"90": float(v)}
+    name_assisters(events, incidents)
     for side in ("home", "away"):
         add(side, "End", end_min)
     events.sort(key=lambda e: (e["minute"], e["second"], e["eventId"]))
@@ -415,7 +458,7 @@ def main():
     if not a.dir:
         raise SystemExit("--dir is needed")
     files = sorted(Path(a.dir).glob("ligat_*.json"))
-    done = skipped = failed = 0
+    done = skipped = failed = named = 0
     for fp in files:
         data = json.loads(fp.read_text(encoding="utf-8"))
         for m in data.get("matches") or []:
@@ -430,6 +473,8 @@ def main():
             out = MATCH_DIR / a.season / f"{f['fotmob_id']}.json"
             if out.exists() and not a.force:
                 skipped += 1
+                if not a.dry_run and add_assisters(out, m):
+                    named += 1
                 continue
             try:
                 mcd, extras, notes = convert(m)
@@ -457,7 +502,8 @@ def main():
                     fotmob_enrich.enrich(p)
                 except Exception as exc:  # FotMob is extra: the match stays saved without it
                     print(f"    (FotMob line-up not added: {exc!r}; run ligat/fotmob_enrich.py later)")
-    print(f"{done} saved, {skipped} already there (--force to replace), {failed} not matched or failed, from {len(files)} file(s)")
+    print(f"{done} saved, {skipped} already there (--force to replace), {failed} not matched or failed, from {len(files)} file(s)"
+          + (f"; assisters added to {named} saved match(es)" if named else ""))
 
 
 if __name__ == "__main__":
