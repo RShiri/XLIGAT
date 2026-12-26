@@ -179,29 +179,30 @@ def test_weekly_update_never_stages_everything():
     assert src.index("log_platform(summary") < src.index("_stage()\n        rc, msg = _git(\"commit\"")
 
 
-# --- table order (rank_rows, kept identical in XLALIGA and XLIGAT) ---------------------------
+# --- table order (rank_rows): Israel's rules, not Italy's: points, goal difference, wins, goals for, and only
+# --- then the games between the clubs still level -------------------------------------------------------------
 
-def _rank(rows, games):
+def _rank(table, played):
+    """table: (team, points, goal difference, wins, goals for); played: (home, home goals, away goals, away)."""
     import build_data
-    rows = [dict(team=t, Pts=p, GD=gd, GF=gf) for t, p, gd, gf in rows]
-    games = [{"home": h, "hs": hs, "as": a_, "away": a, "played": True} for h, hs, a_, a in games]
+    rows = [{"team": t, "Pts": p, "GD": gd, "W": w, "GF": gf} for t, p, gd, w, gf in table]
+    games = [{"home": h, "away": a, "hs": hs, "as": as_, "played": True} for h, hs, as_, a in played]
     return [r["team"] for r in build_data.rank_rows(rows, games)]
 
 
-def test_two_level_on_points_go_by_their_own_games():
-    rows = [("A", 50, 20, 60), ("B", 50, 5, 50), ("C", 49, 30, 70)]
-    assert _rank(rows, [("A", 0, 1, "B"), ("B", 2, 2, "A")]) == ["B", "A", "C"]
+def test_level_on_points_go_by_goal_difference_not_by_their_games():
+    rows = [("A", 50, 5, 15, 50), ("B", 50, 20, 14, 60), ("C", 49, 30, 14, 70)]
+    assert _rank(rows, [("A", 1, 0, "B"), ("B", 0, 2, "A")]) == ["B", "A", "C"]     # A won both and is still second
 
 
-def test_three_level_then_two_still_level_use_the_games_between_those_two():
-    # A, B, C level on 40 points. Their small table: all on 5 points, C +2, A and B -1 each. Between
-    # A and B alone, A took 4 points of 6: A above B, although B has the better goal difference.
-    rows = [("A", 40, 2, 30), ("B", 40, 10, 35), ("C", 40, 0, 30)]
-    games = [("A", 2, 0, "B"), ("B", 1, 1, "A"), ("C", 3, 0, "A"), ("A", 0, 0, "C"),
-             ("B", 1, 0, "C"), ("C", 0, 0, "B")]
-    assert _rank(rows, games) == ["C", "A", "B"]
+def test_then_wins_then_goals_for():
+    assert _rank([("A", 40, 8, 11, 50), ("B", 40, 8, 12, 40)], []) == ["B", "A"]
+    assert _rank([("A", 40, 8, 12, 40), ("B", 40, 8, 12, 45)], []) == ["B", "A"]
 
 
-def test_not_all_games_played_falls_back_to_goal_difference():
-    rows = [("A", 50, 20, 60), ("B", 50, 5, 50)]
-    assert _rank(rows, [("A", 0, 1, "B")]) == ["A", "B"]
+def test_level_on_everything_go_by_the_games_between_them():
+    rows = [("A", 40, 8, 12, 40), ("B", 40, 8, 12, 40), ("C", 40, 8, 12, 39)]
+    # A also beat C twice, but C is not level with them (goals for), so only A v B counts: B is first
+    games = [("A", 0, 1, "B"), ("B", 1, 1, "A"), ("A", 3, 0, "C"), ("C", 0, 3, "A")]
+    assert _rank(rows, games) == ["B", "A", "C"]
+    assert _rank(rows[:2], []) == ["A", "B"]                                         # nothing left but the name

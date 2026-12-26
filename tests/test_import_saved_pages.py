@@ -13,9 +13,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ligat.import_saved_pages import find_fixture, read_page  # noqa: E402
 from ligat.scrape_whoscored import extract_mcd, load_schedule  # noqa: E402
 
-MCD = {"home": {"name": "Inter", "scores": {"fulltime": "4"}},
-       "away": {"name": "Monza", "scores": {"fulltime": "1"}},
-       "startTime": "2026-08-22T18:30:00", "events": [{"id": 1}], "score": "4 : 1"}
+# a real Ligat HaAl 2026-27 fixture (MD1). The league's events come from Sofascore (import_sofascore.py); this reader
+# came with the shared pipeline and its matching of clubs and dates is checked here on this league's own schedule
+MCD = {"home": {"name": "Maccabi Petach Tikva", "scores": {"fulltime": "2"}},
+       "away": {"name": "Hapoel Ironi Kiryat Shmona", "scores": {"fulltime": "1"}},
+       "startTime": "2026-08-22T20:00:00", "events": [{"id": 1}], "score": "2 : 1"}
 
 
 def _html(mcd):
@@ -32,11 +34,11 @@ def test_html_and_mhtml(tmp_path):
         mcd = extract_mcd(read_page(p))
         assert mcd and mcd["events"]
         f = find_fixture(mcd, load_schedule("2026-27"))
-        assert f and f["home"] == "Inter" and f.get("matchday") == 1
+        assert f and f["home"] == "Maccabi Petach Tikva" and f.get("matchday") == 1
 
 
 def test_wrong_date_is_refused():
-    mcd = dict(MCD, startTime="2025-08-22T18:30:00")
+    mcd = dict(MCD, startTime="2025-08-22T20:00:00")
     assert find_fixture(mcd, load_schedule("2026-27")) is None
 
 
